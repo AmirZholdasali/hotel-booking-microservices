@@ -4,3 +4,7 @@ server:
 spring:
   application:
     name: reservation-service
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
