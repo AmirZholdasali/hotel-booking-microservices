@@ -1,0 +1,1 @@
+INSERT INTO roles (id, name) VALUES (1, 'GUEST'), (2, 'STAFF'), (3, 'ADMIN');
