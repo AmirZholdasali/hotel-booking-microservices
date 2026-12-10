@@ -1,0 +1,7 @@
+package com.hotelbooking.identity.web.dto;
+
+import java.time.Instant;
+import java.util.UUID;
+
+public record UserResponse(UUID id, String email, String role, String status, Instant createdAt) {
+}
