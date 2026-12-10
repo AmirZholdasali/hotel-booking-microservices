@@ -1,7 +1,9 @@
 package com.hotelbooking.identity.web;
 
 import com.hotelbooking.identity.application.AuthService;
+import com.hotelbooking.identity.web.dto.LoginRequest;
 import com.hotelbooking.identity.web.dto.RegisterRequest;
+import com.hotelbooking.identity.web.dto.TokenResponse;
 import com.hotelbooking.identity.web.dto.UserResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -27,5 +29,10 @@ public class AuthController {
         UserResponse response = authService.register(request);
         URI location = URI.create("/api/v1/users/" + response.id());
         return ResponseEntity.created(location).body(response);
+    }
+
+    @PostMapping("/login")
+    public TokenResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }

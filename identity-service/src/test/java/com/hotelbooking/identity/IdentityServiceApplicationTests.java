@@ -11,7 +11,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-@SpringBootTest(properties = "spring.datasource.password=test")
+@SpringBootTest(properties = {
+        "spring.datasource.password=test",
+        "app.jwt.secret=test-only-secret-test-only-secret-1234"
+})
 @Testcontainers
 class IdentityServiceApplicationTests {
 
