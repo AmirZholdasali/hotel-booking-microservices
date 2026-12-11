@@ -58,7 +58,7 @@ public class Reservation {
         this.dates = Objects.requireNonNull(dates, "Reservation dates are required");
 
         if (!room.isActive()) {
-            throw new IllegalStateException("Room is inactive");
+            throw new RoomInactiveException();
         }
 
         this.status = ReservationStatus.PENDING;
