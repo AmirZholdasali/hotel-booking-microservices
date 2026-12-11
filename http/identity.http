@@ -23,3 +23,10 @@ POST http://localhost:8081/api/v1/auth/login
 Content-Type: application/json
 
 { "email": "guest1@example.com", "password": "wrong-password" }
+
+### Me with token (expect 200)
+GET http://localhost:8081/api/v1/users/me
+Authorization: Bearer {{guestToken}}
+
+### Me without token (expect 401)
+GET http://localhost:8081/api/v1/users/me
