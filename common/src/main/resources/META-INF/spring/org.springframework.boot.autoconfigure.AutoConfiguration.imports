@@ -1,2 +1,3 @@
 com.hotelbooking.common.security.JwtSecurityAutoConfiguration
 com.hotelbooking.common.error.ErrorHandlingAutoConfiguration
+com.hotelbooking.common.logging.CorrelationIdAutoConfiguration
