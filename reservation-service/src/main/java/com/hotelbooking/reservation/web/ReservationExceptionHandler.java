@@ -9,8 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 
-@RestControllerAdvice(assignableTypes = ReservationController.class)
+@RestControllerAdvice(assignableTypes = {ReservationController.class, RoomController.class})
 public class ReservationExceptionHandler {
 
     @ExceptionHandler(RoomNotFoundException.class)
@@ -32,5 +34,15 @@ public class ReservationExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleInvalidRequest(IllegalArgumentException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDuplicateRoomNumber(DataIntegrityViolationException exception) {
+        if (exception.getCause() instanceof ConstraintViolationException violation
+                && "rooms_number_key".equals(violation.getConstraintName())) {
+            return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Room number already exists");
+        }
+
+        throw exception;
     }
 }
