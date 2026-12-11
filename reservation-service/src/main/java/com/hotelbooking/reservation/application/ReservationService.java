@@ -8,7 +8,10 @@ import com.hotelbooking.reservation.persistence.ReservationRepository;
 import com.hotelbooking.reservation.persistence.RoomRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
@@ -20,10 +23,12 @@ public class ReservationService {
 
     private final RoomRepository rooms;
     private final ReservationRepository reservations;
+    private final JdbcTemplate jdbcTemplate;
 
-    public ReservationService(RoomRepository rooms, ReservationRepository reservations) {
+    public ReservationService(RoomRepository rooms, ReservationRepository reservations, JdbcTemplate jdbcTemplate) {
         this.rooms = rooms;
         this.reservations = reservations;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Transactional
@@ -37,6 +42,13 @@ public class ReservationService {
         }
 
         Reservation reservation = new Reservation(room, guestId, dates);
-        return reservations.save(reservation).getId();
+        UUID reservationId = reservations.saveAndFlush(reservation).getId();
+
+        jdbcTemplate.update("""
+                INSERT INTO reservation_outbox (event_id, reservation_id, guest_id, occurred_at)
+                VALUES (?, ?, ?, ?)
+                """, UUID.randomUUID(), reservationId, guestId, Timestamp.from(Instant.now()));
+
+        return reservationId;
     }
 }
