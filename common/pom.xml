@@ -12,5 +12,12 @@
 
     <artifactId>common</artifactId>
     <name>common</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+        </dependency>
+    </dependencies>
     <description>Shared library: error format, event classes, security utilities. No domain logic.</description>
 </project>

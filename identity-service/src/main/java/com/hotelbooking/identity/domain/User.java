@@ -42,6 +42,10 @@ public class User {
         return user;
     }
 
+    public boolean canLogIn() {
+        return status == UserStatus.ACTIVE;
+    }
+
     public UUID getId() {
         return id;
     }

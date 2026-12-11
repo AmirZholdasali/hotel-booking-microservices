@@ -9,3 +9,17 @@ POST http://localhost:8081/api/v1/auth/register
 Content-Type: application/json
 
 { "email": "not-an-email", "password": "Passw0rd123" }
+
+### Login
+POST http://localhost:8081/api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "guest1@example.com", "password": "Passw0rd123" }
+
+> {% client.global.set("guestToken", response.body.accessToken); %}
+
+### Login wrong password (expect 401)
+POST http://localhost:8081/api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "guest1@example.com", "password": "wrong-password" }
