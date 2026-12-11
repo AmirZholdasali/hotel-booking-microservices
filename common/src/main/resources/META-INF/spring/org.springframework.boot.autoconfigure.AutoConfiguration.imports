@@ -1,0 +1,2 @@
+com.hotelbooking.common.security.JwtSecurityAutoConfiguration
+com.hotelbooking.common.error.ErrorHandlingAutoConfiguration
