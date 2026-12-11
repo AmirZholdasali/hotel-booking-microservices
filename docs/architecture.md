@@ -120,3 +120,35 @@ Demo: stop identity-service, the staff list still works without emails; start it
 | Prometheus | Scrapes the gateway and both services. Custom business metric: reservations created |
 
 Everything starts with `cp .env.example .env && docker compose up --build`. Secrets come from environment variables, never from Git.
+
+## Bounded contexts
+
+- **Identity context** (identity-service): who a person is, which role they have, whether the account is active.
+- **Reservation context** (reservation-service): rooms, dates, reservations and their statuses.
+  The contexts share no tables. Reservation refers to a user only by `guestId` (UUID). Identity is upstream:
+  it answers `ReservationRequested` events and exposes `GET /api/v1/users/{id}` for queries.
+
+## Token contract
+
+HS256 JWT in `Authorization: Bearer`. Claims: `sub` = user UUID, `email`, `role` = GUEST, STAFF or ADMIN,
+`iat`, `exp` (30 minutes). Authorities in Spring Security: `ROLE_GUEST`, `ROLE_STAFF`, `ROLE_ADMIN`.
+
+## Kafka message contract
+
+Key: `reservationId` as a string. Value: JSON of the event class from `common`. Header `__TypeId__`:
+full class name. `GuestRejected.reason`: `USER_BLOCKED` or `USER_NOT_FOUND`.
+Consumers retry 3 times and publish failed messages to `<topic>.DLT`.
+
+## Glossary (ubiquitous language)
+
+| Term | Meaning |
+|---|---|
+| Guest | A user with role GUEST who books rooms |
+| Staff | A user with role STAFF who manages rooms and sees all reservations |
+| Admin | A user with role ADMIN who manages users (block, unblock, change role) |
+| Blocked user | A user with status BLOCKED: cannot log in, reservations are rejected |
+| Reservation | A request to occupy a room for a date range; statuses PENDING, CONFIRMED, CANCELLED |
+| Guest verification | Identity checks that the guest exists and is ACTIVE |
+| Compensation | Cancelling a PENDING reservation after `GuestRejected` |
+| Correlation id | `X-Correlation-Id` set by the gateway to follow one request across services |
+| Dead-letter topic | Topic `<name>.DLT` holding messages that failed after all retries |
