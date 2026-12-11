@@ -89,4 +89,20 @@ public class Reservation {
     public Money getTotalPrice() {
         return totalPrice;
     }
+
+    public UUID getGuestId() {
+        return guestId;
+    }
+
+    public void confirmGuestVerification() {
+        if (status == ReservationStatus.PENDING) {
+            status = ReservationStatus.CONFIRMED;
+        }
+    }
+
+    public void rejectGuestVerification() {
+        if (status == ReservationStatus.PENDING) {
+            status = ReservationStatus.CANCELLED;
+        }
+    }
 }

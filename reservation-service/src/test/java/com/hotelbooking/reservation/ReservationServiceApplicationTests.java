@@ -13,7 +13,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = "app.jwt.secret=reservation-test-only-secret-1234567890")
+@SpringBootTest(properties = {"app.jwt.secret=reservation-test-only-secret-1234567890", "app.reservation-kafka.enabled=false"})
 @Testcontainers
 class ReservationServiceApplicationTests {
     @Container
