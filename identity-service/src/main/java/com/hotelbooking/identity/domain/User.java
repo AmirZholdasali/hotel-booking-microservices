@@ -46,6 +46,21 @@ public class User {
         return status == UserStatus.ACTIVE;
     }
 
+    public void block(UUID actorId) {
+        if (id.equals(actorId)) {
+            throw new BusinessRuleException("An admin cannot block themselves");
+        }
+        this.status = UserStatus.BLOCKED;
+    }
+
+    public void unblock() {
+        this.status = UserStatus.ACTIVE;
+    }
+
+    public void changeRole(Role newRole) {
+        this.role = newRole;
+    }
+
     public UUID getId() {
         return id;
     }
