@@ -5,18 +5,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-@SpringBootTest(properties = {
-        "spring.datasource.password=test",
-        "app.jwt.secret=test-only-secret-test-only-secret-1234",
-        "spring.kafka.listener.auto-startup=false",
-        "spring.kafka.admin.auto-create=false"
-})
+@SpringBootTest
+@ActiveProfiles("test")
 @Testcontainers
 class IdentityServiceApplicationTests {
 

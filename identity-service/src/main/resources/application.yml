@@ -25,6 +25,8 @@ app:
   security:
     public-paths:
       - /api/v1/auth/**
+  messaging:
+    enabled: true
 
 management:
   endpoints:
