@@ -3,6 +3,7 @@ package com.hotelbooking.reservation.web;
 import com.hotelbooking.reservation.application.ReservationConflictException;
 import com.hotelbooking.reservation.application.ReservationNotFoundException;
 import com.hotelbooking.reservation.application.RoomNotFoundException;
+import com.hotelbooking.reservation.domain.ReservationCancellationException;
 import com.hotelbooking.reservation.domain.RoomInactiveException;
 import jakarta.persistence.OptimisticLockException;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -33,5 +34,9 @@ public class ReservationExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleInvalidRequest(IllegalArgumentException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+    @ExceptionHandler(ReservationCancellationException.class)
+    public ProblemDetail handleCancellationConflict(ReservationCancellationException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 }
