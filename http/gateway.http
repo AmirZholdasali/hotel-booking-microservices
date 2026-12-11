@@ -1,0 +1,17 @@
+### Login through gateway
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "admin@hotel.test", "password": "Admin12345" }
+
+> {% client.global.set("gwAdminToken", response.body.accessToken); %}
+
+### Me through gateway (expect 200)
+GET http://localhost:8080/api/v1/users/me
+Authorization: Bearer {{gwAdminToken}}
+
+### Me without token (expect 401 from gateway)
+GET http://localhost:8080/api/v1/users/me
+
+### Reservations without token (expect 401 even if the service is down)
+GET http://localhost:8080/api/v1/reservations
