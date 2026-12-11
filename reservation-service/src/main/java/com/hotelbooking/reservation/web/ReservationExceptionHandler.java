@@ -1,6 +1,7 @@
 package com.hotelbooking.reservation.web;
 
 import com.hotelbooking.reservation.application.ReservationConflictException;
+import com.hotelbooking.reservation.application.ReservationNotFoundException;
 import com.hotelbooking.reservation.application.RoomNotFoundException;
 import com.hotelbooking.reservation.domain.RoomInactiveException;
 import jakarta.persistence.OptimisticLockException;
@@ -13,8 +14,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice(assignableTypes = ReservationController.class)
 public class ReservationExceptionHandler {
 
-    @ExceptionHandler(RoomNotFoundException.class)
-    public ProblemDetail handleNotFound(RoomNotFoundException exception) {
+    @ExceptionHandler({RoomNotFoundException.class, ReservationNotFoundException.class})
+    public ProblemDetail handleNotFound(RuntimeException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 

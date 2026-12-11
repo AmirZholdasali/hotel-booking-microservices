@@ -5,6 +5,10 @@ import com.hotelbooking.reservation.domain.DateRange;
 import com.hotelbooking.reservation.domain.ReservationStatus;
 import com.hotelbooking.reservation.web.dto.CreateReservationRequest;
 import com.hotelbooking.reservation.web.dto.CreateReservationResponse;
+import com.hotelbooking.reservation.application.ReservationDetails;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +46,21 @@ public class ReservationController {
 
         return ResponseEntity.created(URI.create("/api/v1/reservations/" + id))
                 .body(new CreateReservationResponse(id, ReservationStatus.PENDING));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('GUEST', 'STAFF', 'ADMIN')")
+    public ReservationDetails getById(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication
+    ) {
+        UUID requesterId = guestIdFrom(jwt);
+        boolean staffOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_STAFF".equals(authority.getAuthority())
+                        || "ROLE_ADMIN".equals(authority.getAuthority()));
+
+        return reservations.findById(id, requesterId, staffOrAdmin);
     }
 
     private UUID guestIdFrom(Jwt jwt) {
