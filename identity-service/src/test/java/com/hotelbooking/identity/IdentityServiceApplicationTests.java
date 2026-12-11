@@ -13,7 +13,9 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @SpringBootTest(properties = {
         "spring.datasource.password=test",
-        "app.jwt.secret=test-only-secret-test-only-secret-1234"
+        "app.jwt.secret=test-only-secret-test-only-secret-1234",
+        "spring.kafka.listener.auto-startup=false",
+        "spring.kafka.admin.auto-create=false"
 })
 @Testcontainers
 class IdentityServiceApplicationTests {
