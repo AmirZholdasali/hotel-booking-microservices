@@ -9,6 +9,8 @@ import com.hotelbooking.identity.web.dto.LoginRequest;
 import com.hotelbooking.identity.web.dto.RegisterRequest;
 import com.hotelbooking.identity.web.dto.TokenResponse;
 import com.hotelbooking.identity.web.dto.UserResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
     private final JwtService jwtService;
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     public AuthService(UserRepository userRepository,
                        RoleRepository roleRepository,
@@ -58,6 +62,7 @@ public class AuthService {
         if (!user.canLogIn()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User is blocked");
         }
+        log.info("User {} logged in", user.getId());
         return jwtService.issue(user);
     }
 }

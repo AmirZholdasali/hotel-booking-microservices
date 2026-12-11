@@ -3,3 +3,8 @@ spring:
     url: jdbc:postgresql://postgres:5432/identity
   kafka:
     bootstrap-servers: kafka:19092
+
+logging:
+  structured:
+    format:
+      console: logstash
