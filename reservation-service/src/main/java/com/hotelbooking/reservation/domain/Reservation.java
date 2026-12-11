@@ -78,6 +78,10 @@ public class Reservation {
         status = ReservationStatus.CANCELLED;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
     public ReservationStatus getStatus() {
         return status;
     }
