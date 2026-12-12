@@ -80,9 +80,6 @@ public class Room {
         this.active = active;
     }
 
-    public UUID getId() {
-        return id;
-    }
 
     public String getNumber() {
         return number;
