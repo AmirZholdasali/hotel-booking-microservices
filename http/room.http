@@ -1,0 +1,41 @@
+
+### Read seeded room
+GET http://localhost:8080/api/v1/rooms/00000000-0000-4000-8000-000000000101
+Authorization: Bearer {{guestToken}}
+
+### Search available rooms
+GET http://localhost:8080/api/v1/rooms?type=SINGLE&capacity=1&maxPrice=20000&checkIn=2027-03-01&checkOut=2027-03-03&page=0&size=5
+Authorization: Bearer {{guestToken}}
+
+### Create room as admin
+POST http://localhost:8080/api/v1/rooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "number": "110",
+  "type": "SINGLE",
+  "capacity": 1,
+  "pricePerNight": 18500.00,
+  "active": true
+}
+
+> {%
+    if (response.status === 201) {
+        client.global.set("createdRoomId", response.body.id);
+    }
+%}
+
+
+### Update the created room
+PUT http://127.0.0.1:8080/api/v1/rooms/{{createdRoomId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "number": "111",
+  "type": "SINGLE",
+  "capacity": 1,
+  "pricePerNight": 19500.00,
+  "active": true
+}
