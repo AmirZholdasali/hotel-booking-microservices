@@ -55,12 +55,24 @@ public class ReservationController {
             @AuthenticationPrincipal Jwt jwt,
             Authentication authentication
     ) {
-        UUID requesterId = guestIdFrom(jwt);
-        boolean staffOrAdmin = authentication.getAuthorities().stream()
+        return reservations.findById(id, guestIdFrom(jwt), isStaffOrAdmin(authentication));
+    }
+
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasAnyRole('GUEST', 'STAFF', 'ADMIN')")
+    public ResponseEntity<Void> cancel(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication
+    ) {
+        reservations.cancel(id, guestIdFrom(jwt), isStaffOrAdmin(authentication));
+        return ResponseEntity.noContent().build();
+    }
+
+    private boolean isStaffOrAdmin(Authentication authentication) {
+        return authentication.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_STAFF".equals(authority.getAuthority())
                         || "ROLE_ADMIN".equals(authority.getAuthority()));
-
-        return reservations.findById(id, requesterId, staffOrAdmin);
     }
 
     private UUID guestIdFrom(Jwt jwt) {

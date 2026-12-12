@@ -5,8 +5,8 @@ Content-Type: application/json
 
 {
   "roomId": "00000000-0000-4000-8000-000000000101",
-  "checkIn": "2027-01-17",
-  "checkOut": "2027-01-18"
+  "checkIn": "2027-01-21",
+  "checkOut": "2027-01-22"
 }
 
 > {%
@@ -25,6 +25,10 @@ Authorization: Bearer {{guestToken}}
   "checkOut": "2027-01-12"
 }
 
+
+### Cancel my reservation
+POST http://localhost:8080/api/v1/reservations/{{reservationId}}/cancel
+Authorization: Bearer {{guestToken}}
 
 ### Test the request without a token
 POST http://localhost:8080/api/v1/reservations

@@ -13,6 +13,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Set;
 import java.util.UUID;
 
@@ -57,8 +59,7 @@ public class ReservationService {
 
     @Transactional(readOnly = true)
     public ReservationDetails findById(UUID reservationId, UUID requesterId, boolean staffOrAdmin) {
-        Reservation reservation = reservations.findById(reservationId)
-                .orElseThrow(() -> new ReservationNotFoundException(reservationId));
+        Reservation reservation = requireAccessibleReservation(reservationId, requesterId, staffOrAdmin);
 
         if (!staffOrAdmin && !reservation.getGuestId().equals(requesterId)) {
             throw new AccessDeniedException("You can only view your own reservations");
@@ -75,5 +76,25 @@ public class ReservationService {
                 reservation.getStatus(),
                 reservation.getTotalPrice().amount()
         );
+    }
+
+    @Transactional
+    public void cancel(UUID reservationId, UUID requesterId, boolean staffOrAdmin) {
+        Reservation reservation = requireAccessibleReservation(
+                reservationId, requesterId, staffOrAdmin);
+        reservation.cancel(LocalDate.now(ZoneOffset.UTC));
+    }
+
+    private Reservation requireAccessibleReservation(
+            UUID reservationId, UUID requesterId, boolean staffOrAdmin
+    ) {
+        Reservation reservation = reservations.findById(reservationId)
+                .orElseThrow(() -> new ReservationNotFoundException(reservationId));
+
+        if (!staffOrAdmin && !reservation.getGuestId().equals(requesterId)) {
+            throw new AccessDeniedException("You can only access your own reservations");
+        }
+
+        return reservation;
     }
 }

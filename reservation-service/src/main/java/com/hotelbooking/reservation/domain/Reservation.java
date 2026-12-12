@@ -69,10 +69,11 @@ public class Reservation {
         Objects.requireNonNull(today, "Current date is required");
 
         if (status == ReservationStatus.CANCELLED) {
-            throw new IllegalStateException("Reservation is already cancelled");
+            throw new ReservationCancellationException("Reservation is already cancelled");
         }
         if (!today.isBefore(dates.checkIn())) {
-            throw new IllegalStateException("Reservation can only be cancelled before check-in");
+            throw new ReservationCancellationException(
+                    "Reservation can only be cancelled before check-in");
         }
 
         status = ReservationStatus.CANCELLED;
