@@ -54,6 +54,14 @@ public class Room {
     }
 
     public Room(String number, RoomType type, int capacity, Money pricePerNight) {
+        this(number, type, capacity, pricePerNight, true);
+    }
+
+    public Room(String number, RoomType type, int capacity, Money pricePerNight, boolean active) {
+        update(number, type, capacity, pricePerNight, active);
+    }
+
+    public void update(String number, RoomType type, int capacity, Money pricePerNight, boolean active) {
         String normalizedNumber = Objects.requireNonNull(number, "Room number is required").strip();
         if (normalizedNumber.isEmpty() || normalizedNumber.length() > 20) {
             throw new IllegalArgumentException("Room number must contain 1 to 20 characters");
@@ -62,11 +70,34 @@ public class Room {
             throw new IllegalArgumentException("Room capacity must be positive");
         }
 
+        Objects.requireNonNull(type, "Room type is required");
+        Objects.requireNonNull(pricePerNight, "Nightly price is required");
+
         this.number = normalizedNumber;
-        this.type = Objects.requireNonNull(type, "Room type is required");
+        this.type = type;
         this.capacity = capacity;
-        this.pricePerNight = Objects.requireNonNull(pricePerNight, "Nightly price is required");
-        this.active = true;
+        this.pricePerNight = pricePerNight;
+        this.active = active;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getNumber() {
+        return number;
+    }
+
+    public RoomType getType() {
+        return type;
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public Money getPricePerNight() {
+        return pricePerNight;
     }
 
     public Money priceFor(DateRange dates) {
