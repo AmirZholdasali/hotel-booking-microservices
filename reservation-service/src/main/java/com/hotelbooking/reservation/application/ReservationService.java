@@ -9,6 +9,7 @@ import com.hotelbooking.reservation.persistence.RoomRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -24,11 +25,13 @@ public class ReservationService {
     private final RoomRepository rooms;
     private final ReservationRepository reservations;
     private final JdbcTemplate jdbcTemplate;
+    private final ApplicationEventPublisher events;
 
-    public ReservationService(RoomRepository rooms, ReservationRepository reservations, JdbcTemplate jdbcTemplate) {
+    public ReservationService(RoomRepository rooms, ReservationRepository reservations, JdbcTemplate jdbcTemplate, ApplicationEventPublisher events) {
         this.rooms = rooms;
         this.reservations = reservations;
         this.jdbcTemplate = jdbcTemplate;
+        this.events = events;
     }
 
     @Transactional
@@ -48,7 +51,7 @@ public class ReservationService {
                 INSERT INTO reservation_outbox (event_id, reservation_id, guest_id, occurred_at)
                 VALUES (?, ?, ?, ?)
                 """, UUID.randomUUID(), reservationId, guestId, Timestamp.from(Instant.now()));
-
+        events.publishEvent(new ReservationCreated(reservationId));
         return reservationId;
     }
 
