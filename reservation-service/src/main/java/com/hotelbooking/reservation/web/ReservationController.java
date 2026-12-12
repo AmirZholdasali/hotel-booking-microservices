@@ -20,7 +20,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDate;
 import java.net.URI;
 import java.util.UUID;
 
@@ -73,5 +79,38 @@ public class ReservationController {
         } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid guest identity");
         }
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('GUEST', 'STAFF', 'ADMIN')")
+    public PagedModel<ReservationDetails> list(
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication,
+            @RequestParam(required = false) ReservationStatus status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate to,
+            @PageableDefault(size = 20, sort = {"dates.checkIn", "id"}) Pageable page
+    ) {
+        return new PagedModel<>(reservations.list(
+                guestIdFrom(jwt), isStaffOrAdmin(authentication), status, from, to, page
+        ));
+    }
+
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasAnyRole('GUEST', 'STAFF', 'ADMIN')")
+    public ReservationDetails cancel(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication
+    ) {
+        return reservations.cancel(id, guestIdFrom(jwt), isStaffOrAdmin(authentication));
+    }
+
+    private boolean isStaffOrAdmin(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_STAFF".equals(authority.getAuthority())
+                        || "ROLE_ADMIN".equals(authority.getAuthority()));
     }
 }

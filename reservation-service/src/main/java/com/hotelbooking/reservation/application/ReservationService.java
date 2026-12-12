@@ -14,6 +14,12 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
+import com.hotelbooking.reservation.persistence.ReservationSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 
 @Service
 public class ReservationService {
@@ -54,15 +60,50 @@ public class ReservationService {
 
     @Transactional(readOnly = true)
     public ReservationDetails findById(UUID reservationId, UUID requesterId, boolean staffOrAdmin) {
+        return toDetails(requireAccessibleReservation(reservationId, requesterId, staffOrAdmin));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ReservationDetails> list(
+            UUID requesterId,
+            boolean staffOrAdmin,
+            ReservationStatus status,
+            LocalDate from,
+            LocalDate to,
+            Pageable page
+    ) {
+        if (from != null && to != null && !to.isAfter(from)) {
+            throw new IllegalArgumentException("'to' must be after 'from'");
+        }
+
+        UUID guestFilter = staffOrAdmin ? null : requesterId;
+        return reservations.findAll(
+                ReservationSpecifications.matching(guestFilter, status, from, to), page
+        ).map(this::toDetails);
+    }
+
+    @Transactional
+    public ReservationDetails cancel(UUID reservationId, UUID requesterId, boolean staffOrAdmin) {
+        Reservation reservation = requireAccessibleReservation(reservationId, requesterId, staffOrAdmin);
+        reservation.cancel(LocalDate.now(ZoneOffset.UTC));
+        return toDetails(reservation);
+    }
+
+    private Reservation requireAccessibleReservation(
+            UUID reservationId, UUID requesterId, boolean staffOrAdmin
+    ) {
         Reservation reservation = reservations.findById(reservationId)
                 .orElseThrow(() -> new ReservationNotFoundException(reservationId));
 
         if (!staffOrAdmin && !reservation.getGuestId().equals(requesterId)) {
-            throw new AccessDeniedException("You can only view your own reservations");
+            throw new AccessDeniedException("You can only access your own reservations");
         }
 
-        DateRange dates = reservation.getDates();
+        return reservation;
+    }
 
+    private ReservationDetails toDetails(Reservation reservation) {
+        DateRange dates = reservation.getDates();
         return new ReservationDetails(
                 reservation.getId(),
                 reservation.getRoomId(),

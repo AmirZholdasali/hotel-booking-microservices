@@ -35,3 +35,15 @@ Content-Type: application/json
   "checkIn": "2027-01-10",
   "checkOut": "2027-01-12"
 }
+
+### List my confirmed reservations
+GET http://localhost:8080/api/v1/reservations?status=CONFIRMED&page=0&size=5
+Authorization: Bearer {{guestToken}}
+
+### List reservations as admin
+GET http://localhost:8080/api/v1/reservations?from=2027-01-01&to=2027-04-01&page=0&size=5
+Authorization: Bearer {{adminToken}}
+
+### Cancel my reservation
+POST http://localhost:8080/api/v1/reservations/{{reservationId}}/cancel
+Authorization: Bearer {{guestToken}}
