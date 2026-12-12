@@ -25,7 +25,12 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.hotelbooking.reservation.integration.IdentityGuestClient;
+import org.springframework.data.domain.Page;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 import java.time.LocalDate;
 import java.net.URI;
 import java.util.UUID;
@@ -35,9 +40,13 @@ import java.util.UUID;
 public class ReservationController {
 
     private final ReservationService reservations;
+    private final IdentityGuestClient identityGuestClient;
 
-    public ReservationController(ReservationService reservations) {
+    public ReservationController(
+            ReservationService reservations, IdentityGuestClient identityGuestClient
+    ) {
         this.reservations = reservations;
+        this.identityGuestClient = identityGuestClient;
     }
 
     @PostMapping
@@ -93,8 +102,21 @@ public class ReservationController {
             LocalDate to,
             @PageableDefault(size = 20, sort = {"dates.checkIn", "id"}) Pageable page
     ) {
-        return new PagedModel<>(reservations.list(
-                guestIdFrom(jwt), isStaffOrAdmin(authentication), status, from, to, page
+        boolean staffOrAdmin = isStaffOrAdmin(authentication);
+        Page<ReservationDetails> result = reservations.list(
+                guestIdFrom(jwt), staffOrAdmin, status, from, to, page
+        );
+
+        if (!staffOrAdmin) {
+            return new PagedModel<>(result);
+        }
+
+        Map<UUID, Optional<String>> emails = new HashMap<>();
+        return new PagedModel<>(result.map(reservation ->
+                emails.computeIfAbsent(
+                        reservation.guestId(),
+                        guestId -> identityGuestClient.findEmail(guestId, jwt.getTokenValue())
+                ).map(reservation::withGuestEmail).orElse(reservation)
         ));
     }
 
