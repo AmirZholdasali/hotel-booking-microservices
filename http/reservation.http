@@ -1,5 +1,5 @@
 ### Create a booking
-POST http://localhost:8082/api/v1/reservations
+POST http://localhost:8080/api/v1/reservations
 Authorization: Bearer {{guestToken}}
 Content-Type: application/json
 
@@ -9,8 +9,25 @@ Content-Type: application/json
   "checkOut": "2027-01-18"
 }
 
+> {%
+    if (response.status === 201) {
+        client.global.set("reservationId", response.body.id);
+    }
+%}
+
+### Read reservation
+GET http://localhost:8080/api/v1/reservations/{{reservationId}}
+Authorization: Bearer {{guestToken}}
+
+{
+  "roomId": "00000000-0000-4000-8000-000000000101",
+  "checkIn": "2027-01-10",
+  "checkOut": "2027-01-12"
+}
+
+
 ### Test the request without a token
-POST http://localhost:8082/api/v1/reservations
+POST http://localhost:8080/api/v1/reservations
 Content-Type: application/json
 
 {

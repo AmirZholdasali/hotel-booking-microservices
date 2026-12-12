@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.access.AccessDeniedException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Set;
@@ -52,5 +53,27 @@ public class ReservationService {
                 """, UUID.randomUUID(), reservationId, guestId, Timestamp.from(Instant.now()));
         events.publishEvent(new ReservationCreated(reservationId));
         return reservationId;
+    }
+
+    @Transactional(readOnly = true)
+    public ReservationDetails findById(UUID reservationId, UUID requesterId, boolean staffOrAdmin) {
+        Reservation reservation = reservations.findById(reservationId)
+                .orElseThrow(() -> new ReservationNotFoundException(reservationId));
+
+        if (!staffOrAdmin && !reservation.getGuestId().equals(requesterId)) {
+            throw new AccessDeniedException("You can only view your own reservations");
+        }
+
+        DateRange dates = reservation.getDates();
+
+        return new ReservationDetails(
+                reservation.getId(),
+                reservation.getRoomId(),
+                reservation.getGuestId(),
+                dates.checkIn(),
+                dates.checkOut(),
+                reservation.getStatus(),
+                reservation.getTotalPrice().amount()
+        );
     }
 }
