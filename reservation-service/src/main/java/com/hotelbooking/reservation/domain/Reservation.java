@@ -94,6 +94,14 @@ public class Reservation {
         return guestId;
     }
 
+    public UUID getRoomId() {
+        return room.getId();
+    }
+
+    public DateRange getDates() {
+        return dates;
+    }
+
     public void confirmGuestVerification() {
         if (status == ReservationStatus.PENDING) {
             status = ReservationStatus.CONFIRMED;

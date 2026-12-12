@@ -73,6 +73,10 @@ public class Room {
         return pricePerNight.multiply(dates.nights());
     }
 
+    public UUID getId() {
+        return id;
+    }
+
     public boolean isActive() {
         return active;
     }
